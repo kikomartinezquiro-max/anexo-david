@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anexo · Protocolo Columna · José David Jiménez Carcaño</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --tierra: #8B5E3C;
+    --tierra-oscuro: #6B4226;
+    --crema: #F7F0E6;
+    --crema-oscuro: #EDE3D4;
+    --gold: #C9A84C;
+    --gold-suave: #E8D5A3;
+    --verde: #4A7C59;
+    --verde-suave: #A8C5B0;
+    --carbon: #2C2420;
+    --gris-suave: #6E6360;
+    --blanco: #FDFAF6;
+    --azul-neuro: #2E5F7A;
+    --azul-neuro-suave: #B8D4E3;
+    --sombra: rgba(139,94,60,0.12);
+    --sombra-fuerte: rgba(139,94,60,0.22);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--crema);
+    color: var(--carbon);
+    line-height: 1.75;
+  }
+
+  /* PORTADA */
+  .portada {
+    background: linear-gradient(150deg, #1A2E3A 0%, #2E5F7A 45%, #1F3D2E 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .portada::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -30%;
+    width: 180%;
+    height: 180%;
+    background: radial-gradient(ellipse at 60% 40%, rgba(201,168,76,0.07) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .portada::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .portada-supratitulo {
+    font-size: 0.72rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+  }
+
+  .portada-tag {
+    display: inline-block;
+    border: 1px solid rgba(201,168,76,0.4);
+    padding: 0.3rem 1.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-suave);
+    margin-bottom: 2.5rem;
+  }
+
+  .portada h1 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--blanco);
+    font-weight: normal;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+
+  .portada h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .portada-subtitulo {
+    font-size: 0.82rem;
+    color: rgba(253,250,246,0.5);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .portada-linea {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 1.5rem auto;
+    opacity: 0.5;
+  }
+
+  .portada-nombre {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--gold);
+    font-style: italic;
+    margin: 0.5rem 0;
+  }
+  .portada-fecha {
+    font-size: 0.75rem;
+    color: rgba(168,197,176,0.7);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .portada-conexion {
+    margin-top: 2.5rem;
+    padding: 0.8rem 1.6rem;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: rgba(0,0,0,0.15);
+    font-size: 0.78rem;
+    color: rgba(253,250,246,0.55);
+    font-style: italic;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .btn-pdf {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.7rem 2rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-pdf:hover { background: var(--gold); color: var(--carbon); }
+
+  /* CONTENIDO */
+  .contenido {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* CARTA */
+  .carta-bienvenida {
+    background: var(--blanco);
+    border-left: 4px solid var(--gold);
+    padding: 2.5rem 2rem;
+    margin: 3rem 0;
+    box-shadow: 0 4px 20px var(--sombra);
+    position: relative;
+  }
+  .carta-bienvenida::before {
+    content: '"';
+    position: absolute;
+    top: -0.5rem;
+    left: 1.5rem;
+    font-size: 5rem;
+    color: var(--gold-suave);
+    font-family: Georgia, serif;
+    line-height: 1;
+    opacity: 0.5;
+  }
+  .carta-bienvenida h2 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 1rem;
+    color: var(--tierra);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .carta-bienvenida p {
+    font-size: 1rem;
+    color: var(--carbon);
+    margin-bottom: 1.1rem;
+    line-height: 1.9;
+  }
+  .carta-firma {
+    margin-top: 2rem;
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-style: italic;
+    color: var(--tierra);
+    font-size: 1.05rem;
+  }
+
+  /* NEUROCIENCIA DEL DOLOR — bloque especial */
+  .bloque-neuro {
+    background: linear-gradient(135deg, #1A2E3A 0%, #2E5F7A 100%);
+    padding: 2.5rem 2rem;
+    margin: 3.5rem 0 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .bloque-neuro::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .bloque-neuro-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .bloque-neuro-icono {
+    width: 44px;
+    height: 44px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .bloque-neuro h2 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    color: var(--gold);
+    font-size: 1.15rem;
+    font-weight: normal;
+  }
+  .bloque-neuro h2 span {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.6);
+    margin-bottom: 0.2rem;
+  }
+  .neuro-concepto {
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--gold);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .neuro-concepto h3 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    color: var(--gold-suave);
+    font-size: 0.98rem;
+    margin-bottom: 0.6rem;
+  }
+  .neuro-concepto p {
+    color: rgba(253,250,246,0.82);
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  /* SECCIÓN ESTÁNDAR */
+  .seccion-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 3.5rem 0 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid var(--crema-oscuro);
+  }
+  .seccion-icono {
+    width: 48px;
+    height: 48px;
+    background: var(--azul-neuro);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    border-radius: 2px;
+  }
+  .seccion-icono.gold { background: var(--tierra); }
+  .seccion-icono.verde { background: var(--verde); }
+  .seccion-titulo-wrap h2 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 1.2rem;
+    color: var(--tierra-oscuro);
+    font-weight: normal;
+  }
+  .seccion-titulo-wrap p {
+    font-size: 0.78rem;
+    color: var(--gris-suave);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.15rem;
+  }
+
+  /* CARDS */
+  .ejercicio-card {
+    background: var(--blanco);
+    border: 1px solid var(--crema-oscuro);
+    padding: 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 2px 10px var(--sombra);
+    position: relative;
+    transition: box-shadow 0.25s ease;
+  }
+  .ejercicio-card:hover { box-shadow: 0 4px 18px var(--sombra-fuerte); }
+
+  .ejercicio-card.disciplina-tag::before {
+    content: attr(data-disciplina);
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--azul-neuro);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.7rem;
+    font-family: system-ui, sans-serif;
+  }
+  .ejercicio-card.disciplina-tag.gold-tag::before { background: var(--tierra); }
+  .ejercicio-card.disciplina-tag.verde-tag::before { background: var(--verde); }
+  .ejercicio-card.disciplina-tag.neuro-tag::before { background: #5D3F6A; }
+
+  .ejercicio-numero {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.4rem;
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 2rem;
+    color: var(--crema-oscuro);
+    font-style: italic;
+    line-height: 1;
+  }
+  .ejercicio-card.disciplina-tag .ejercicio-numero { top: 2rem; }
+
+  .ejercicio-card h3 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 1.06rem;
+    color: var(--tierra);
+    margin-bottom: 0.8rem;
+    padding-right: 2.5rem;
+    line-height: 1.3;
+  }
+
+  .etiqueta {
+    display: inline-block;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.6rem;
+    margin-bottom: 0.7rem;
+    border-radius: 2px;
+    font-family: system-ui, sans-serif;
+  }
+  .etiqueta-para { background: var(--verde-suave); color: var(--verde); }
+  .etiqueta-como { background: var(--gold-suave); color: var(--tierra-oscuro); }
+  .etiqueta-duracion { background: var(--crema-oscuro); color: var(--gris-suave); }
+  .etiqueta-precaucion { background: #FDECEA; color: #B85450; }
+  .etiqueta-kiko { background: #EEF5F1; color: var(--verde); }
+  .etiqueta-conexion { background: #EAF0F5; color: var(--azul-neuro); }
+
+  .ejercicio-card p {
+    font-size: 0.92rem;
+    color: var(--carbon);
+    margin-bottom: 0.9rem;
+    line-height: 1.75;
+  }
+  .ejercicio-card p:last-child { margin-bottom: 0; }
+
+  /* CONEXION AL PROGRAMA */
+  .conexion-programa {
+    background: #EAF0F5;
+    border-left: 3px solid var(--azul-neuro);
+    padding: 0.6rem 1rem;
+    margin-top: 0.8rem;
+    font-size: 0.82rem;
+    color: var(--azul-neuro);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* NOTA ESPECIAL */
+  .nota-especial {
+    background: #FEF9EC;
+    border: 1px solid var(--gold-suave);
+    border-left: 4px solid var(--gold);
+    padding: 1rem 1.4rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    color: var(--tierra-oscuro);
+    line-height: 1.7;
+  }
+  .nota-especial strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 0.92rem;
+  }
+
+  /* PROTOCOLO DIARIO */
+  .protocolo-dia {
+    background: var(--blanco);
+    border: 1px solid var(--crema-oscuro);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px var(--sombra);
+  }
+  .protocolo-dia h3 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 0.95rem;
+    color: var(--tierra-oscuro);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--crema-oscuro);
+  }
+  .protocolo-dia ol {
+    padding-left: 1.2rem;
+  }
+  .protocolo-dia ol li {
+    font-size: 0.88rem;
+    color: var(--carbon);
+    line-height: 1.7;
+    padding: 0.2rem 0;
+  }
+  .protocolo-dia ol li strong {
+    color: var(--tierra);
+  }
+
+  /* CARTA CIERRE */
+  .carta-cierre {
+    background: linear-gradient(145deg, #1A2E3A 0%, #2E5F7A 60%, #1F3D2E 100%);
+    padding: 3rem 2.5rem;
+    margin: 4rem 0 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .carta-cierre::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .carta-cierre h2 {
+    font-family: 'Palatino Linotype', Palatino, serif;
+    color: var(--gold);
+    font-size: 1.1rem;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+  }
+  .carta-cierre p {
+    color: rgba(253,250,246,0.85);
+    font-size: 0.95rem;
+    line-height: 1.9;
+    margin-bottom: 1.1rem;
+  }
+  .carta-cierre .firma {
+    margin-top: 2rem;
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1.05rem;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 2rem 1rem 3rem;
+    font-size: 0.78rem;
+    color: var(--gris-suave);
+    border-top: 1px solid var(--crema-oscuro);
+    letter-spacing: 0.05em;
+  }
+  .footer strong {
+    color: var(--tierra);
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: 'Palatino Linotype', Palatino, serif;
+    font-size: 0.88rem;
+    font-weight: normal;
+  }
+
+  /* INSIGNIA ANEXO */
+  .insignia-anexo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 0.4rem 1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(253,250,246,0.6);
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .contenido { padding: 1.5rem 1rem 3rem; }
+    .carta-bienvenida, .carta-cierre, .bloque-neuro { padding: 2rem 1.3rem; }
+    .seccion-icono { width: 40px; height: 40px; font-size: 1.1rem; }
+  }
+
+  @media print {
+    .btn-pdf { display: none; }
+    .portada { min-height: auto; padding: 4rem 2rem; page-break-after: always; }
+    .ejercicio-card, .protocolo-dia { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="portada">
+  <div class="insignia-anexo">📎 Anexo al Programa Personalizado</div>
+  <div class="portada-supratitulo">Kiko Martínez · Terapeuta Natural</div>
+  <div class="portada-tag">Protocolo Especializado de Columna</div>
+  <h1>Más allá del<br><em>dolor lumbar</em></h1>
+  <div class="portada-subtitulo">Técnicas avanzadas · Recuperación progresiva</div>
+  <div class="portada-linea"></div>
+  <div class="portada-nombre">José David Jiménez Carcaño</div>
+  <div class="portada-fecha">Mayo · 2026</div>
+
+  <div class="portada-conexion">
+    Este documento es un complemento al Programa Personalizado de David (Abril 2026). Todas las técnicas aquí recogidas son nuevas y no repiten ningún contenido ya entregado.
+  </div>
+
+  <button class="btn-pdf" onclick="generarPDF()">⬇ Descargar PDF</button>
+</div>
+
+<!-- CONTENIDO -->
+<div class="contenido">
+
+  <!-- CARTA -->
+  <div class="carta-bienvenida">
+    <h2>David, esto es para ti</h2>
+    <p>Llevo un tiempo pensando en ti. En cómo estás llevando todo esto: el dolor que no cede del todo, los días de baja mirando el techo, Paula dando su propia batalla, el peso de seguir sosteniéndolo todo por dentro aunque por fuera intentes que no se note. Eso es mucho, David. Demasiado para cargarlo solo.</p>
+    <p>Y sin embargo sigues. Sigues haciendo los ejercicios, sigues buscando el camino, sigues confiando en el proceso aunque los resultados lleguen más despacio de lo que te gustaría. Esa forma de ser merece algo más de mi parte. No solo el programa que ya tienes: lo mejor que sé.</p>
+    <p>Por eso he preparado este anexo. He querido ir más lejos, meterme más en profundidad en lo que le pasa a tu columna y a tu sistema nervioso, y darte herramientas que todavía no tienes. La neurociencia del dolor para que entiendas exactamente qué está ocurriendo dentro y dejes de temerle. La movilización del nervio ciático, que es algo completamente distinto a los estiramientos que ya haces. La liberación del psoas, ese músculo que nadie trata y que en tu caso está contribuyendo al dolor sin que lo sepas. Técnicas de descompresión que puedes hacer solo en el suelo de casa. Y más.</p>
+    <p>Nada de esto repite lo que ya tienes. Son capas nuevas, encima de lo que ya construimos juntos. Sigue con todo tu programa. Esto viene por encima.</p>
+    <p>Y oye, gracias por lo del ordenador. Un detalle que no olvidaré.</p>
+    <div class="carta-firma">Con todo mi cariño y mi confianza en tu recuperación,<br>Kiko Martínez</div>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 0: NEUROCIENCIA DEL DOLOR
+  ================================= -->
+  <div class="bloque-neuro">
+    <div class="bloque-neuro-header">
+      <div class="bloque-neuro-icono">🧬</div>
+      <h2><span>Antes de empezar</span>Lo que tu cerebro necesita saber sobre tu dolor</h2>
+    </div>
+
+    <div class="neuro-concepto">
+      <h3>El dolor no siempre mide el daño</h3>
+      <p>Esto es lo más importante que vas a leer en este documento. El dolor es una alarma, no un termómetro del daño. Tu sistema nervioso, después de semanas de dolor intenso, ha aprendido a activar la alarma con más facilidad, más fuerte y durante más tiempo del necesario. Se llama sensibilización central. No significa que te lo estés inventando ni que sea psicológico en el sentido peyorativo: es biológico, real y tiene solución. Pero entenderlo cambia cómo te relacionas con el dolor.</p>
+    </div>
+
+    <div class="neuro-concepto">
+      <h3>El movimiento suave es medicina, no riesgo</h3>
+      <p>Cuando tenemos dolor intenso, el instinto natural es no moverse para "proteger" la zona dañada. Ese instinto, que en una fractura aguda tiene sentido, con el dolor discal crónico hace exactamente lo contrario de lo que necesitas: aumenta la sensibilización, debilita los músculos estabilizadores y enseña al sistema nervioso que moverse es peligroso. El movimiento suave, progresivo y sin dolor es una de las herramientas terapéuticas más potentes que existen para tu situación.</p>
+    </div>
+
+    <div class="neuro-concepto">
+      <h3>Tu hernia no define tu futuro</h3>
+      <p>Los estudios de imagen (resonancias) de personas sin ningún dolor lumbar muestran hernias discales en más del 30% de los casos a tu edad. La hernia es un dato anatómico, no una sentencia. Lo que determina tu recuperación es la inflamación, la tensión muscular refleja, el estado del sistema nervioso y la calidad del movimiento. Sobre todos esos factores tienes poder, David.</p>
+    </div>
+
+    <div class="neuro-concepto">
+      <h3>Por qué el dolor baja por la pierna</h3>
+      <p>La sensación de pinchazos en la ingle y el recorrido por la pierna es el nervio ciático respondiendo a la compresión o la inflamación en L4-L5-S1. Cuando el nervio se irrita, se vuelve más sensible a cualquier estiramiento. Todo el trabajo de movilización neural que incluye este anexo va dirigido a devolverle al nervio ciático su capacidad de deslizarse libremente por el canal, reduciendo esa hipersensibilidad.</p>
+    </div>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 1: MOVILIZACIÓN NEURAL
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono">⚡</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Movilización Neural del Nervio Ciático</h2>
+      <p>Neurodinamia · Deslizamiento y tensión neural</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>¿Qué es la movilización neural y por qué no la tienes en tu programa?</strong>
+    El nervio ciático no es solo un cable estático: necesita deslizarse varios centímetros dentro de su canal con cada movimiento de pierna. Cuando hay inflamación o compresión, el nervio pierde esa movilidad y se vuelve hipersensible. Las técnicas de neurodinamia —desarrolladas por el fisioterapeuta australiano David Butler— lo movilizan con precisión quirúrgica, sin cargarlo. Son técnicas distintas a los estiramientos de isquiotibiales que ya tienes.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag" data-disciplina="Neurodinamia · Butler">
+    <div class="ejercicio-numero">01</div>
+    <h3>Deslizamiento neural en decúbito: el ciático en movimiento</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Moviliza el nervio ciático en su canal sin tensionarlo, mejorando su capacidad de deslizamiento y reduciendo la hipersensibilidad neural. A diferencia de los estiramientos de isquiotibiales (que tensan el nervio), esta técnica lo mueve sin elongarlo. Ideal en fase aguda.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Tumbado boca arriba. Dobla la cadera derecha a 90° (muslo vertical). Rodilla también doblada. Ahora, de forma alternada y sincronizada: extiende la rodilla (estira la pierna) mientras flexionas el pie hacia ti, y luego vuelve a doblar la rodilla mientras llevas el pie hacia abajo. Es un movimiento de bombeo suave: rodilla se estira + pie flex, rodilla se dobla + pie punta. El movimiento es lento, controlado y sin llegar al punto de dolor. La pierna nunca se estira completamente si eso genera dolor en la pierna.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2 veces al día, 10-15 repeticiones por pierna. Empieza siempre por la pierna sin dolor para "calentar" el sistema nervioso.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si sientes que el dolor en la pierna aumenta durante el ejercicio (no solo estiramiento tolerable), reduce el rango de movimiento. Nunca al límite del dolor, solo hasta el primer punto de tensión.</p>
+    <div class="conexion-programa">🔗 Complementa el estiramiento de isquiotibiales de tu programa — ahí trabajas la musculatura; aquí trabajas el nervio directamente.</div>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag" data-disciplina="Neurodinamia · Butler">
+    <div class="ejercicio-numero">02</div>
+    <h3>Tensioner neural sentado en silla: activación progresiva</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Versión más activa de la movilización neural. Cuando el deslizamiento ya no genera síntomas, se puede añadir una leve tensión para avanzar en la recuperación del nervio. Indicado cuando el dolor está estable o en reducción.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Siéntate en el borde de una silla con la espalda recta. Estira lentamente la pierna derecha hasta que notes tensión (no dolor) en la parte posterior. Simultáneamente, flexiona el pie hacia ti. Mantén 2-3 segundos y vuelve a doblar la rodilla. Añade: en la posición de tensión, inclina muy ligeramente la cabeza hacia delante (esto añade tensión neural desde arriba). Luego vuelve. Movimiento suave, nunca brusco.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>1 vez al día cuando el dolor esté estable, 8-10 repeticiones por pierna. No hacer en días de dolor agudo intenso.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Esta técnica es más intensa que la anterior. Introduce solo cuando el deslizamiento en decúbito ya no genera síntomas durante 2-3 días seguidos.</p>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 2: PSOAS Y CADENA ANTERIOR
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono gold">🎯</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Liberación del Psoas y Cadena Anterior</h2>
+      <p>El músculo olvidado de la lumbalgia</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>Por qué el psoas es clave en tu caso</strong>
+    El psoas mayor es el único músculo que conecta directamente la columna lumbar (L1-L5) con el fémur. Cuando pasa muchas horas acortado —sentado, tumbado en posición antiálgica— tracciona directamente sobre los discos lumbares y comprime el segmento L4-L5. En tu caso, con baja laboral y tendencia a buscar posiciones de alivio, el psoas casi con certeza está acortado y contribuyendo activamente a tu dolor. Liberarlo no es un estiramiento de cadera: es liberar la columna desde dentro.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag gold-tag" data-disciplina="Liberación Psoas · Egoscue">
+    <div class="ejercicio-numero">01</div>
+    <h3>Estiramiento de psoas en medio arrodillado (lunge adaptado en suelo)</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Estira el psoas iliaco en su longitud completa sin comprimir la columna lumbar. Es la forma más segura de liberarlo en fase de hernia activa. Cuando el psoas se alarga, la tracción sobre L4-L5 disminuye inmediatamente.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Arrodíllate en el suelo. Lleva la pierna derecha al frente en posición de zancada (rodilla derecha a 90°, rodilla izquierda apoyada en el suelo — puedes poner una manta doblada bajo la rodilla para más comodidad). La cadera izquierda empuja suavemente hacia delante y hacia abajo hasta notar estiramiento en la parte anterior de la cadera izquierda y el muslo. El tronco permanece erguido —no te inclines hacia delante. Respira profundamente y en cada exhalación deja que la cadera ceda un poco más. No hay que forzar.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2 veces al día, 45-60 segundos por lado. Especialmente eficaz por la tarde, después de haber pasado tiempo tumbado.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si al arrodillarte sientes mucho dolor lumbar, espera unos días más. Puedes hacer primero la posición de gravedad cero de tu programa para preparar la zona.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>David, muchos pacientes sienten alivio del dolor lumbar ya en los primeros días de trabajar el psoas. Es uno de los grandes olvidados del tratamiento de la hernia discal.</p>
+    <div class="conexion-programa">🔗 Complementa la posición de pared 90° de tu programa — esa relaja los flexores; esta los estira activamente.</div>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag gold-tag" data-disciplina="Liberación Psoas · DNS">
+    <div class="ejercicio-numero">02</div>
+    <h3>Respiración 360° para descomprimir el psoas desde dentro</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Técnica del método DNS (Dynamic Neuromuscular Stabilization, desarrollado por Pavel Kolar en Praga). La respiración diafragmática completa —en las tres dimensiones del tórax— crea una presión intraabdominal que descomprime los discos lumbares y libera el psoas de la tensión refleja. Diferente a la respiración diafragmática de tu programa: aquí se trabaja la expansión lateral y posterior, no solo la anterior.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Tumbado boca arriba con rodillas dobladas. Coloca las manos en los costados del tórax (zona de las costillas flotantes). Al inhalar, intenta que el aire expanda las manos hacia los lados —como si el tórax se abriera en abanico— y también hacia la espalda (notarás que la espalda baja presiona levemente el suelo). El pecho no sube. El abdomen no se hincha en exceso. Es una expansión cilíndrica, en todas direcciones. En la exhalación, deja que todo ceda sin forzar. Al principio puede costarte 3-4 días aprender la sensación. Es normal.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2 veces al día, 8-10 respiraciones completas. Ideal antes de los ejercicios de Egoscue para preparar la columna.</p>
+    <div class="conexion-programa">🔗 Complementa la respiración diafragmática de tu programa — esa trabaja el eje anterior-posterior; esta añade las dimensiones lateral y posterior.</div>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 3: DNS - ESTABILIZACIÓN PROFUNDA
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono">🏗️</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Estabilización Profunda · Método DNS</h2>
+      <p>Dynamic Neuromuscular Stabilization · Pavel Kolar</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>¿Qué es el DNS y por qué es diferente al fortalecimiento de core tradicional?</strong>
+    El método DNS, desarrollado en el Instituto de Rehabilitación de Praga, se basa en patrones de movimiento del desarrollo neuromotor humano (los mismos que usamos de bebés para aprender a movernos). En lugar de fortalecer músculos aislados, reentrena el sistema de estabilización profunda de la columna —diafragma, suelo pélvico, multífidos, transverso— como unidad coordinada. Es especialmente eficaz para hernias discales porque restaura la protección natural del disco sin comprimir.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag" data-disciplina="DNS · Kolar">
+    <div class="ejercicio-numero">01</div>
+    <h3>Posición de 3 meses boca arriba (DNS): el origen del movimiento</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Reactiva el patrón de estabilización profunda de la columna que existía antes del dolor. Es el ejercicio base del método DNS para la lumbalgia: no requiere fuerza, solo coordinación y consciencia. Activa el transverso del abdomen y los multífidos sin comprimir el disco.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Tumbado boca arriba. Dobla las caderas y rodillas a 90° (muslos verticales, piernas horizontales — puedes apoyar las pantorrillas en una silla o mantenerlos en el aire si puedes). Brazos extendidos hacia el techo. Respira con la respiración 360° (costillas hacia los lados). Ahora, sin mover nada más, aprieta suavemente el suelo pélvico (como si quisieras retener la orina) mientras las costillas bajan ligeramente hacia las caderas. Mantén esta activación suave durante 3-4 respiraciones. Descansa. Es una activación muy leve, apenas un 20% del máximo — nunca un apretón fuerte.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>1-2 veces al día, 5-6 repeticiones de 3-4 respiraciones. Es un ejercicio de calidad, no de cantidad.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>David, esto parece muy sencillo pero es una de las técnicas más sofisticadas de este anexo. Cuando lo domines, la columna tendrá su sistema de protección interno funcionando de nuevo.</p>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag" data-disciplina="DNS · Kolar">
+    <div class="ejercicio-numero">02</div>
+    <h3>Cuadrupedia estabilizada (DNS): construir la base sin dolor</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>La posición a cuatro patas, bien ejecutada según el método DNS, es una de las posiciones más descompresoras para la columna lumbar. Activa los estabilizadores profundos sin carga axial y prepara al cuerpo para el movimiento funcional posterior. Es el paso previo al bird-dog, pero más fundamental.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>A cuatro patas: manos bajo hombros, rodillas bajo caderas. La columna en posición neutra —ni hundida ni arqueada, como una mesa plana. Activa levemente el suelo pélvico y deja que las costillas bajen ligeramente (respiración 360°). Ahora simplemente mantén esta posición durante 5 respiraciones completas sin que la columna se mueva. No estás haciendo "nada": estás reentreinando el sistema de estabilización. Añade progresivamente: desplaza muy levemente el peso a una mano (sin levantar el brazo) durante 2 respiraciones. Vuelve al centro. Cambia de lado.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>1 vez al día, 3-4 series de 5 respiraciones. Solo cuando el dolor lo permita estar a cuatro patas sin molestia.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si la posición a cuatro patas genera dolor lumbar o en la pierna, espera unos días más. Trabaja antes la posición de 3 meses boca arriba.</p>
+    <div class="conexion-programa">🔗 Prepara el terreno para el bird-dog y los ejercicios de fortalecimiento que vendrán en la siguiente fase de tu programa.</div>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 4: DESCOMPRESIÓN LUMBAR EN CASA
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono verde">🧲</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Descompresión Lumbar en Casa</h2>
+      <p>Dos tracciones sencillas · Sin material · Solo el suelo</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>¿Qué es la descompresión y por qué te viene tan bien ahora?</strong>
+    La tracción lumbar crea espacio entre las vértebras, reduciendo la presión que el disco herniado ejerce sobre el nervio ciático. En clínica se hace con camillas motorizadas, pero hay dos técnicas que puedes hacer en casa, en el suelo, sin nada más, y que tienen un efecto descompresor real e inmediato. Son sencillas, agradables y muchos pacientes las describen como el mayor alivio del dolor que sienten a lo largo del día.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag verde-tag" data-disciplina="Descompresión Lumbar">
+    <div class="ejercicio-numero">01</div>
+    <h3>Tracción en decúbito con agarre de rodillas: el abrazo descompresor</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Crea una tracción suave y controlada en el segmento lumbar aprovechando el peso de las propias piernas. Aumenta el espacio entre las vértebras L4-L5-S1, reduce la presión sobre el nervio ciático y relaja la musculatura paravertebral en espasmo. Es la técnica de descompresión más accesible que existe y no requiere ningún material.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Túmbate boca arriba en el suelo sobre una esterilla o alfombra. Dobla las rodillas hacia el pecho y rodéalas con ambos brazos, entrelazando las manos por debajo de los muslos (no por encima de las rodillas). Ahora, desde esa posición abrazada, estira muy lentamente las dos piernas hacia el techo —o hasta donde llegues— mientras mantienes el agarre con los brazos. Las piernas se van separando del pecho en dirección al techo y los brazos hacen una resistencia suave hacia el cuerpo. Esto crea una tensión opuesta que tracciona la zona lumbar baja hacia abajo mientras las piernas tiran hacia arriba. Mantén esa tensión 20-30 segundos respirando con calma. Dobla las rodillas de nuevo, descansa, y repite. El movimiento es muy lento, sin brusquedad, como si quisieras alargar la columna milímetro a milímetro.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2-3 veces al día, 3-4 repeticiones de 20-30 segundos con descanso de 30 segundos entre ellas. Puedes hacerla inmediatamente antes o después de la posición de gravedad cero de tu programa — se complementan perfectamente.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si al estirar las piernas el dolor en la pierna (ciático) aumenta, reduce el ángulo — no es necesario llegar al techo. Trabaja solo en el rango en que el dolor no empeora o incluso mejora.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>David, cuando encontremos el ángulo exacto de tus piernas donde el dolor se calma, ahí es donde tienes que quedarte. Ese es tu ángulo de trabajo. Puede ser a 45°, a 60° o a 90°. Escucha al cuerpo y él te lo dice.</p>
+    <div class="conexion-programa">🔗 Combínala con la posición de gravedad cero de tu programa en la misma sesión: primero gravedad cero para relajar la musculatura, luego esta tracción para descomprimir el disco.</div>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag verde-tag" data-disciplina="Descompresión Lumbar">
+    <div class="ejercicio-numero">02</div>
+    <h3>Tracción en cuadrupedia con caída de cadera: la descompresión activa</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Segunda técnica de descompresión, algo más activa que la anterior. Usa el propio peso del cuerpo y la fuerza de los brazos para crear una tracción longitudinal sobre los discos lumbares. Especialmente eficaz para liberar la tensión acumulada después de haber estado mucho tiempo en la misma postura —sentado, tumbado o de pie— y para preparar la zona lumbar antes de los demás ejercicios del día.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Colócate a cuatro patas en el suelo: manos bajo los hombros, rodillas bajo las caderas, espalda en posición neutra. Fija firmemente las manos en el suelo —como si las "clavas" ahí— sin que se muevan durante todo el ejercicio. Ahora lleva las caderas lentamente hacia atrás y hacia abajo, en dirección a los talones, como si fueras a sentarte en tus propios pies, pero sin llegar a la postura del niño completa. En ese desplazamiento hacia atrás, las manos ancladas en el suelo crean una tracción sobre los brazos, los hombros y, a través de la cadena, sobre la columna lumbar. Siente cómo la zona lumbar se alarga. Mantén la posición de mayor tracción 15-20 segundos. Vuelve al punto de partida (cuadrupedia neutra) y repite. El movimiento de ida y vuelta debe ser muy controlado y lento — es la lentitud la que crea la tracción, no la rapidez.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2 veces al día, 5-6 repeticiones de 15-20 segundos. Ideal por la mañana para "abrir" la columna al empezar el día, y por la tarde después de haber estado tiempo en la misma postura.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si estar a cuatro patas genera dolor lumbar intenso, espera unos días más y trabaja antes la posición de 3 meses del bloque DNS de este anexo. Si solo nota tensión tolerable, es perfectamente normal y señal de que la tracción está funcionando.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>Esta técnica y la anterior juntas son una combinación muy potente. Empieza siempre por la primera (tumbado) y después pasa a esta. En 5-10 minutos entre las dos habrás dado a tu columna más descompresión que en un día entero de quietud.</p>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 5: REEDUCACIÓN DEL MOVIMIENTO
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono">🚶</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Reeducación del Movimiento Funcional</h2>
+      <p>Patrones seguros · Ergonomía dinámica · Método Egoscue avanzado</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>Por qué los gestos cotidianos importan tanto como los ejercicios</strong>
+    Llevas semanas adaptando todos tus movimientos al dolor. Eso es normal e inevitable. Pero esas adaptaciones han creado patrones de movimiento compensatorios que, sin quererlo, mantienen la tensión en la zona lumbar. Esta sección te enseña cómo hacer los gestos del día a día —levantarte de la cama, agacharte, estar de pie— de la forma que menos carga genera sobre L4-L5.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag gold-tag" data-disciplina="Egoscue Avanzado · Ergonomía">
+    <div class="ejercicio-numero">01</div>
+    <h3>Técnica de levantarse de la cama sin dolor: el giro lateral</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Levantarse en vertical desde la posición tumbada es uno de los gestos que más presión genera sobre L4-L5 en fase aguda. La técnica de giro lateral elimina casi completamente esa carga y reduce el dolor al incorporarse de la cama o del suelo.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Desde tumbado boca arriba: lleva las rodillas al pecho suavemente. Rueda en bloque hacia un lado (como un tronco, sin girar solo la parte superior). Cuando estés de lado, apoya el brazo inferior en el suelo y empújate hacia arriba con ambos brazos mientras las piernas caen al borde de la cama o al suelo. Nunca hagas el "abdominal" de incorporarte en vertical. Este mismo patrón úsalo siempre: al levantarte del suelo tras los ejercicios, al salir del sofá, al levantarte de cualquier superficie baja.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>Siempre. Cada vez que te levantes de cualquier superficie horizontal. Conviértelo en hábito permanente.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>Este gesto tan simple puede reducir significativamente los picos de dolor matutinos. Los primeros días tendrás que pensarlo; después será automático.</p>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag gold-tag" data-disciplina="Egoscue Avanzado · Ergonomía">
+    <div class="ejercicio-numero">02</div>
+    <h3>Bisagra de cadera (hip hinge): agacharse como los leñadores</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>La mayoría del dolor que aparece al inclinarse hacia delante —lavarse los dientes, coger algo del suelo, abrir el maletero— viene de flexionar la columna en lugar de las caderas. La bisagra de cadera es el patrón de movimiento correcto que distribuye la carga en las caderas y glúteos en lugar de los discos lumbares. Es el patrón más importante a aprender para proteger L4-L5 a largo plazo.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>De pie, pies a la anchura de caderas. Coloca una mano en el pecho y otra en el abdomen para "vigilar" que la columna no se curve. Ahora empuja las caderas hacia atrás —como si quisieras tocar la pared de detrás con los glúteos— mientras el tronco se inclina hacia delante manteniendo la espalda recta (no curva). Las rodillas se doblan ligeramente. El peso va a los talones. Lleva solo hasta donde puedas sin que la espalda se curve. Vuelve arriba empujando los pies en el suelo y apretando los glúteos. Practica primero delante de un espejo.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>10 repeticiones de práctica consciente cada día. Y aplicarlo en todos los gestos cotidianos que impliquen inclinarse hacia delante.</p>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag gold-tag" data-disciplina="Egoscue Avanzado · Marcha">
+    <div class="ejercicio-numero">03</div>
+    <h3>Reeducación de la marcha: cómo caminar con hernia</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Cuando hay dolor lumbar crónico, el patrón de marcha cambia involuntariamente: se acorta el paso, se pierde el balanceo de brazos, se bloquea la rotación de cadera. Ese patrón alterado aumenta la carga asimétrica sobre la columna. Reentrenar la marcha reduce el dolor durante la actividad y acelera la recuperación funcional.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Durante los paseos (los que ya tienes en tu programa), presta atención a estos tres puntos uno a uno, no todos a la vez: 1) Mirada al frente, no al suelo — la columna cervical y lumbar se alinean mejor cuando la mirada es horizontal. 2) Deja que los brazos se balanceen de forma natural y opuesta a las piernas — esto activa los rotadores de cadera y reduce la carga lumbar. 3) Intenta que el paso llegue al talón primero, no a la punta del pie — esto absorbe mejor el impacto. Cada semana enfócate en uno de estos puntos.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>Durante los paseos diarios de tu programa. 5 minutos de observación consciente al inicio de cada caminata, luego dejar fluir naturalmente.</p>
+    <div class="conexion-programa">🔗 Se combina directamente con el hábito "Caminar como terapia" de tu programa. Son el mismo tiempo, con una capa más de intención.</div>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 6: TÉCNICA DE MULLIGAN ADAPTADA
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono">🔄</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Técnica de Mulligan Adaptada</h2>
+      <p>Movilización con movimiento · Concepto SNAGs autógenos</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>El concepto Mulligan: mover sin dolor</strong>
+    Brian Mulligan, fisioterapeuta neozelandés, desarrolló una técnica basada en un principio revolucionario: si un movimiento duele, es porque hay un pequeño desajuste posicional en la articulación. Aplicando una presión sostenida en la dirección correcta mientras se realiza el movimiento, el dolor desaparece. Las versiones autógenas (que uno mismo se aplica) son seguras y eficaces para la columna lumbar.
+  </div>
+
+  <div class="ejercicio-card disciplina-tag neuro-tag" data-disciplina="Concepto Mulligan">
+    <div class="ejercicio-numero">01</div>
+    <h3>SNAG lumbar autógeno con cinturón o toalla: movilidad sin dolor</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>Permite recuperar movilidad lumbar en movimientos que actualmente duelen (por ejemplo, inclinarse ligeramente hacia delante). Al aplicar una tensión sostenida hacia arriba mientras se realiza el movimiento, se elimina o reduce significativamente el dolor durante el gesto.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Siéntate en el borde de una silla. Pasa una toalla larga o un cinturón de yoga por la zona lumbar baja (a la altura de L4-L5, justo por encima del sacro). Sujeta los dos extremos con ambas manos por delante. Tensa la toalla hacia arriba y hacia delante (creando una tracción ascendente sobre la zona lumbar). Manteniendo esa tensión, inclínate muy ligeramente hacia delante (el movimiento que más duele al hacerlo sin la toalla). Si el dolor disminuye o desaparece con la tensión de la toalla, repite el movimiento 6-8 veces suavemente. Si no cambia o empeora, detén el ejercicio.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>1-2 veces al día, 3 series de 6-8 repeticiones. Solo en los días en que el dolor no está en su pico máximo.</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>La regla de Mulligan es clara: si el movimiento con la técnica no es significativamente menos doloroso, esa no es la técnica para ese momento. No forzar.</p>
+    <span class="etiqueta etiqueta-kiko">Nota de Kiko</span>
+    <p>Esta técnica puede devolverte movimientos que llevas semanas sin poder hacer. Cuando funciona, es casi mágico.</p>
+  </div>
+
+  <!-- ==============================
+       BLOQUE 7: LIBERACIÓN MIOFASCIAL SUAVE
+  ================================= -->
+  <div class="seccion-header">
+    <div class="seccion-icono verde">🌊</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Liberación Miofascial con el Propio Cuerpo</h2>
+      <p>Sin material · Solo el suelo y la gravedad</p>
+    </div>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag verde-tag" data-disciplina="Miofascial · Gravedad">
+    <div class="ejercicio-numero">01</div>
+    <h3>Liberación de la fascia toracolumbar: el gran tensor olvidado</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>La fascia toracolumbar es una membrana de tejido conectivo que envuelve toda la zona lumbar y conecta la columna con los glúteos, los isquiotibiales y el sacro. Cuando está tensa y retraída —que es casi siempre en hernias crónicas—, actúa como un corsé que comprime los discos y limita la movilidad. Su liberación mediante presión sostenida y tiempo es una de las intervenciones más eficaces a largo plazo.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Siéntate en el suelo con las piernas estiradas al frente. Inclínate ligeramente hacia delante apoyando los antebrazos en el suelo (o en tus muslos si no llegas al suelo). La espalda se redondea suavemente — aquí sí se permite una flexión suave porque el objetivo es la fascia, no el disco. Mantén esta posición durante 2-3 minutos, sin rebotar, sin forzar. Solo tiempo y gravedad. Notarás cómo la zona lumbar va cediendo poco a poco. Si hay dolor en la pierna, reduce la inclinación hacia delante.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>1 vez al día, 2-3 minutos. Mejor después de calor local (la fascia responde mejor al calor).</p>
+    <span class="etiqueta etiqueta-precaucion">Precaución</span>
+    <p>Si el dolor en la pierna aumenta al inclinarte, detén el ejercicio. Introduce solo cuando la esfinge de tu programa ya no genera centralización del dolor.</p>
+  </div>
+
+  <div class="ejercicio-card disciplina-tag verde-tag" data-disciplina="Miofascial · Gravedad">
+    <div class="ejercicio-numero">02</div>
+    <h3>Liberación del cuadrado lumbar en decúbito lateral</h3>
+    <span class="etiqueta etiqueta-para">Para qué sirve</span>
+    <p>El cuadrado lumbar (quadratus lumborum) es un músculo profundo que va de las costillas a la cresta ilíaca. Cuando está en espasmo —algo casi universal en tu caso— comprime lateralmente la columna lumbar y es responsable de muchos de los pinchazos laterales que describes. Esta liberación en decúbito lateral lo estira sin carga.</p>
+    <span class="etiqueta etiqueta-como">Cómo hacerlo</span>
+    <p>Tumbado de lado en el suelo, con una almohada bajo la cabeza. La pierna de arriba, estira ligeramente hacia atrás (extensión de cadera) y el brazo de arriba, extiéndelo por encima de la cabeza en línea con el cuerpo. Notarás un estiramiento en el costado (zona entre la última costilla y la cadera). Si quieres intensificar, coloca una segunda almohada bajo la cintura (aumenta el estiramiento lateral). Mantén 60-90 segundos respirando. Cambia de lado.</p>
+    <span class="etiqueta etiqueta-duracion">Cuándo y cuánto</span>
+    <p>2 veces al día, 60-90 segundos por lado. Especialmente útil cuando notas más dolor en un lado que en el otro.</p>
+  </div>
+
+  <!-- PROTOCOLO DIARIO INTEGRADO -->
+  <div class="seccion-header">
+    <div class="seccion-icono gold">📅</div>
+    <div class="seccion-titulo-wrap">
+      <h2>Cómo integrar el Anexo con tu Programa</h2>
+      <p>Protocolo diario combinado · Sin duplicar tiempo</p>
+    </div>
+  </div>
+
+  <div class="nota-especial">
+    <strong>Regla de integración</strong>
+    Este anexo no suma horas a tu día: reemplaza y enriquece lo que ya haces. Cada bloque del anexo encaja con los bloques de tu programa. El objetivo es que en 45-60 minutos al día combines ambos de forma inteligente.
+  </div>
+
+  <div class="protocolo-dia">
+    <h3>🌅 Al levantarte (15-20 min)</h3>
+    <ol>
+      <li><strong>Técnica de levantarse de la cama</strong> — giro lateral siempre (Anexo)</li>
+      <li><strong>Respiración 360°</strong> — 8 respiraciones tumbado (Anexo) + luego respiración cuadrada (Programa)</li>
+      <li><strong>Posición de gravedad cero</strong> 15 min — tu base diaria (Programa)</li>
+      <li><strong>Esfinge</strong> 2 min (Programa)</li>
+    </ol>
+  </div>
+
+  <div class="protocolo-dia">
+    <h3>☀️ Mañana (20-25 min)</h3>
+    <ol>
+      <li><strong>Posición DNS de 3 meses</strong> — 5-6 repeticiones (Anexo)</li>
+      <li><strong>Movilización neural en decúbito</strong> — 10-15 rep cada pierna (Anexo)</li>
+      <li><strong>Rodilla al pecho + piriforme figura 4</strong> (Programa)</li>
+      <li><strong>Psoas en medio arrodillado</strong> — 45 seg por lado (Anexo)</li>
+      <li><strong>Cuadrado lumbar en decúbito lateral</strong> — 60 seg por lado (Anexo)</li>
+    </ol>
+  </div>
+
+  <div class="protocolo-dia">
+    <h3>🌤️ Tarde (15-20 min)</h3>
+    <ol>
+      <li><strong>Tracción autógena</strong> — 5-10 min (Anexo)</li>
+      <li><strong>Cuadrupedia DNS</strong> — si el dolor lo permite (Anexo)</li>
+      <li><strong>SNAG lumbar con toalla</strong> — si el dolor está estable (Anexo)</li>
+      <li><strong>Calor lumbar 15 min</strong> (Programa) + durante el calor: fascia toracolumbar (Anexo)</li>
+    </ol>
+  </div>
+
+  <div class="protocolo-dia">
+    <h3>🌙 Noche (10-15 min)</h3>
+    <ol>
+      <li><strong>Isquiotibiales con toalla</strong> (Programa) → luego <strong>movilización neural sentado</strong> cuando proceda (Anexo)</li>
+      <li><strong>Rotación suave de columna</strong> (Programa)</li>
+      <li><strong>Yoga Nidra</strong> 20-35 min (Programa) — siempre el cierre</li>
+      <li><strong>Tres anclajes positivos</strong> antes de dormir (Programa)</li>
+    </ol>
+  </div>
+
+  <div class="protocolo-dia">
+    <h3>🚶 Durante los paseos</h3>
+    <ol>
+      <li>Aplica la <strong>reeducación de la marcha</strong> (Anexo) — semana 1: mirada al frente; semana 2: balanceo de brazos; semana 3: patrón de talón</li>
+      <li>Aplica la <strong>bisagra de cadera</strong> (Anexo) en todos los gestos del día que impliquen inclinarse</li>
+    </ol>
+  </div>
+
+  <!-- CARTA CIERRE -->
+  <div class="carta-cierre">
+    <h2>David, el cuerpo sabe volver</h2>
+    <p>Este anexo es técnica, sí. Pero también es algo más: es el reconocimiento de que mereces lo mejor que existe en recuperación de columna. No un protocolo genérico. No lo que le dan a cualquiera. Lo mejor.</p>
+    <p>Lo que estás haciendo —seguir adelante con el programa a pesar del dolor, cuidar a Paula, sostener a tu familia, mantenerte en pie— requiere una fortaleza que muy pocas personas tienen. Tu cuerpo está respondiendo, aunque ahora mismo la mejoría te parezca lenta. Las semanas de trabajo que llevas tienen efecto, aunque no lo veas todavía en la escala del dolor. El sistema nervioso tarda en desensibilizarse. Los tejidos tardan en remodelarse. Pero están cambiando.</p>
+    <p>Confía en el proceso, David. Confía en lo que estás construyendo. Y sabe que aquí estamos, atentos a cada paso de tu recuperación, ajustando lo que haga falta, celebrando cada pequeña mejora contigo.</p>
+    <p>Esto es solo el principio de lo que tu espalda puede recuperar.</p>
+    <div class="firma">Con todo el cariño y la confianza en tu recuperación,<br>Kiko Martínez · Terapeuta Natural</div>
+  </div>
+
+</div><!-- fin contenido -->
+
+<div class="footer">
+  <strong>Kiko Martínez · Terapeuta Natural</strong>
+  Osteopatía · Coaching · Fitoterapia · Bienestar Integral<br>
+  "Tu bienestar, mi máxima prioridad."<br><br>
+  <em>Anexo al Programa Personalizado (Abril 2026). Documento de carácter complementario.<br>
+  No sustituye el diagnóstico ni el tratamiento médico. Uso terapéutico exclusivo.</em>
+</div>
+
+<script>
+function sanitizar(str) {
+  return (str || '')
+    .replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u')
+    .replace(/Á/g,'A').replace(/É/g,'E').replace(/Í/g,'I').replace(/Ó/g,'O').replace(/Ú/g,'U')
+    .replace(/ñ/g,'n').replace(/Ñ/g,'N').replace(/ü/g,'u').replace(/Ü/g,'U')
+    .replace(/[^\x00-\x7F]/g,'');
+}
+
+function generarPDF() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const pageW = 210, pageH = 297, margin = 18;
+    const maxW = pageW - margin * 2;
+    let y = 24;
+
+    const addPage = () => { doc.addPage(); y = 24; };
+    const checkY = (n) => { if (y + n > pageH - 16) addPage(); };
+
+    // PORTADA
+    doc.setFillColor(26, 46, 58);
+    doc.rect(0, 0, pageW, pageH, 'F');
+    doc.setFillColor(46, 95, 122);
+    doc.rect(0, pageH * 0.3, pageW, pageH * 0.4, 'F');
+    doc.setTextColor(201, 168, 76);
+    doc.setFontSize(8);
+    doc.setFont('helvetica','normal');
+    doc.text(sanitizar('KIKO MARTINEZ · TERAPEUTA NATURAL'), pageW/2, 50, {align:'center'});
+    doc.text(sanitizar('ANEXO AL PROGRAMA PERSONALIZADO'), pageW/2, 58, {align:'center'});
+    doc.setFontSize(24);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(253, 250, 246);
+    doc.text(sanitizar('MAS ALLA DEL DOLOR LUMBAR'), pageW/2, 90, {align:'center'});
+    doc.setFontSize(11);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(201,168,76);
+    doc.text(sanitizar('Protocolo Especializado de Columna'), pageW/2, 104, {align:'center'});
+    doc.setFontSize(14);
+    doc.setTextColor(253,250,246);
+    doc.text(sanitizar('Jose David Jimenez Carcano'), pageW/2, 128, {align:'center'});
+    doc.setFontSize(9);
+    doc.setTextColor(168,197,176);
+    doc.text(sanitizar('Mayo 2026'), pageW/2, 138, {align:'center'});
+    doc.setFontSize(8);
+    doc.setTextColor(140,160,150);
+    const conexionText = doc.splitTextToSize(sanitizar('Complemento al Programa Personalizado de Abril 2026. Todas las tecnicas son nuevas y no repiten contenido previo.'), maxW - 20);
+    doc.text(conexionText, pageW/2, 200, {align:'center'});
+    doc.setFontSize(8);
+    doc.setTextColor(100,90,80);
+    doc.text(sanitizar('Programa complementario. No sustituye diagnostico ni tratamiento medico.'), pageW/2, pageH - 12, {align:'center'});
+
+    addPage();
+    doc.setTextColor(44, 36, 32);
+
+    const titulo = (texto, nivel=1) => {
+      checkY(14);
+      if (nivel === 1) {
+        doc.setFillColor(46, 95, 122);
+        doc.rect(margin, y-5, maxW, 10, 'F');
+        doc.setTextColor(253,250,246);
+        doc.setFontSize(11);
+        doc.setFont('helvetica','bold');
+        doc.text(sanitizar(texto), margin+4, y+2);
+        doc.setTextColor(44,36,32);
+        y += 14;
+      } else if (nivel === 2) {
+        doc.setFontSize(10);
+        doc.setFont('helvetica','bold');
+        doc.setTextColor(46,95,122);
+        doc.text(sanitizar(texto), margin, y);
+        y += 6;
+        doc.setDrawColor(201,168,76);
+        doc.line(margin, y, margin+maxW, y);
+        y += 5;
+        doc.setTextColor(44,36,32);
+      } else {
+        doc.setFontSize(9.5);
+        doc.setFont('helvetica','bold');
+        doc.setTextColor(107,66,38);
+        doc.text(sanitizar(texto), margin, y);
+        y += 6;
+        doc.setTextColor(44,36,32);
+      }
+    };
+
+    const parrafo = (texto, size=9) => {
+      doc.setFontSize(size);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(44,36,32);
+      const lines = doc.splitTextToSize(sanitizar(texto), maxW);
+      checkY(lines.length * 5 + 3);
+      doc.text(lines, margin, y);
+      y += lines.length * 5 + 3;
+    };
+
+    const etq = (label) => {
+      doc.setFontSize(7.5);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(46,95,122);
+      checkY(6);
+      doc.text(sanitizar(label.toUpperCase()), margin, y);
+      y += 5;
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(44,36,32);
+    };
+
+    const sep = () => {
+      checkY(8);
+      y += 3;
+      doc.setDrawColor(220,210,195);
+      doc.line(margin, y, margin+maxW, y);
+      y += 5;
+    };
+
+    const conexion = (texto) => {
+      doc.setFontSize(8);
+      doc.setFont('helvetica','italic');
+      doc.setTextColor(46,95,122);
+      const lines = doc.splitTextToSize(sanitizar('>> ' + texto), maxW);
+      checkY(lines.length * 4.5 + 4);
+      doc.text(lines, margin, y);
+      y += lines.length * 4.5 + 4;
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(44,36,32);
+    };
+
+    // CARTA
+    titulo('DAVID, ESTO ES PARA TI', 2);
+    parrafo('Llevo un tiempo pensando en ti. En como estas llevando todo esto: el dolor que no cede del todo, los dias de baja, Paula dando su propia batalla, el peso de seguir sosteniendolo todo por dentro aunque por fuera intentes que no se note. Eso es mucho, David. Demasiado para cargarlo solo.');
+    parrafo('Y sin embargo sigues. Sigues haciendo los ejercicios, sigues buscando el camino, sigues confiando en el proceso aunque los resultados lleguen mas despacio de lo que te gustaria. Esa forma de ser merece algo mas de mi parte. No solo el programa que ya tienes: lo mejor que se.');
+    parrafo('Por eso he preparado este anexo. He querido ir mas lejos, meterme mas en profundidad en lo que le pasa a tu columna y a tu sistema nervioso, y darte herramientas que todavia no tienes. Nada de esto repite lo que ya tienes. Son capas nuevas, encima de lo que ya construimos juntos.');
+    parrafo('Y oye, gracias por lo del ordenador. Un detalle que no olvidare.');
+    sep();
+
+    // NEUROCIENCIA
+    titulo('LO QUE TU CEREBRO NECESITA SABER SOBRE TU DOLOR', 1);
+    titulo('El dolor no siempre mide el dano', 3);
+    parrafo('El dolor es una alarma, no un termometro del dano. Tu sistema nervioso, despues de semanas de dolor intenso, ha aprendido a activar la alarma con mas facilidad y mas fuerte. Se llama sensibilizacion central. Es biologico, real y tiene solucion.');
+    titulo('El movimiento suave es medicina, no riesgo', 3);
+    parrafo('Con el dolor discal cronico, la inmovilidad hace exactamente lo contrario de lo que necesitas: aumenta la sensibilizacion, debilita los musculos estabilizadores y ensena al sistema nervioso que moverse es peligroso. El movimiento suave y progresivo es una de las herramientas terapeuticas mas potentes.');
+    titulo('Tu hernia no define tu futuro', 3);
+    parrafo('Las resonancias de personas sin ningun dolor lumbar muestran hernias discales en mas del 30% de los casos a tu edad. La hernia es un dato anatomico, no una sentencia. Lo que determina tu recuperacion es la inflamacion, la tension muscular, el sistema nervioso y la calidad del movimiento. Sobre todos esos factores tienes poder.');
+    sep();
+
+    // MOVILIZACION NEURAL
+    titulo('MOVILIZACION NEURAL DEL NERVIO CIATICO', 1);
+    parrafo('El nervio ciatico necesita deslizarse varios centimetros dentro de su canal con cada movimiento. Las tecnicas de neurodinamia lo movilizan con precision sin cargarlo.');
+    titulo('1. Deslizamiento neural en decubito', 3);
+    etq('Para que sirve');
+    parrafo('Moviliza el nervio ciatico en su canal sin tensionarlo, mejorando su capacidad de deslizamiento. Diferente al estiramiento de isquiotibiales: aqui se mueve el nervio, no el musculo.');
+    etq('Como hacerlo');
+    parrafo('Tumbado boca arriba. Cadera derecha a 90 grados, rodilla doblada. De forma alternada: estira la rodilla mientras flexionas el pie hacia ti; dobla la rodilla mientras llevas el pie a punta. Movimiento de bombeo lento, sin dolor.');
+    etq('Cuando y cuanto');
+    parrafo('2 veces al dia, 10-15 repeticiones por pierna. Empieza por la pierna sin dolor.');
+    conexion('Complementa el estiramiento de isquiotibiales de tu programa: ahi musculos, aqui nervio.');
+    sep();
+
+    titulo('2. Tensioner neural sentado', 3);
+    etq('Como hacerlo');
+    parrafo('Sentado en el borde de una silla. Estira la pierna hasta sentir tension (no dolor). Flexiona el pie. Mantener 2-3 seg. Vuelve. Anadir: inclina levemente la cabeza hacia delante en la posicion de tension.');
+    etq('Cuando y cuanto');
+    parrafo('1 vez al dia cuando el dolor este estable, 8-10 repeticiones. Solo despues de que el deslizamiento no genere sintomas 2-3 dias seguidos.');
+    sep();
+
+    // PSOAS
+    titulo('LIBERACION DEL PSOAS Y CADENA ANTERIOR', 1);
+    parrafo('El psoas mayor conecta directamente L1-L5 con el femur. Acortado, tracciona sobre los discos lumbares. Liberarlo reduce la compresion sobre L4-L5 de forma directa.');
+    titulo('1. Estiramiento de psoas en medio arrodillado', 3);
+    etq('Como hacerlo');
+    parrafo('Arrodillado en zancada (rodilla trasera en suelo, manta para comodidad). Empuja la cadera trasera hacia delante y abajo hasta notar estiramiento en la parte anterior de esa cadera. Tronco erguido. 45-60 seg por lado.');
+    etq('Cuando y cuanto');
+    parrafo('2 veces al dia. Especialmente eficaz por la tarde, despues de tiempo tumbado.');
+    conexion('Complementa la posicion de pared 90 de tu programa: esa relaja los flexores, esta los estira activamente.');
+    sep();
+
+    titulo('2. Respiracion 360 grados (DNS)', 3);
+    etq('Para que sirve');
+    parrafo('Tecnica del metodo DNS de Kolar. La respiracion diafragmatica completa en las tres dimensiones crea presion intraabdominal que descomprime los discos y libera el psoas de la tension refleja.');
+    etq('Como hacerlo');
+    parrafo('Tumbado boca arriba, rodillas dobladas. Manos en costados. Inhalar expandiendo las costillas hacia los lados y hacia atras (no el pecho, no solo el abdomen). Es una expansion cilindrica en todas direcciones.');
+    etq('Cuando y cuanto');
+    parrafo('2 veces al dia, 8-10 respiraciones. Antes de los ejercicios de Egoscue.');
+    conexion('Complementa la respiracion diafragmatica de tu programa: esa trabaja el eje anterior-posterior; esta anade lateral y posterior.');
+    sep();
+
+    // DNS
+    titulo('ESTABILIZACION PROFUNDA - METODO DNS (KOLAR)', 1);
+    parrafo('El DNS reentrena el sistema de estabilizacion profunda de la columna como unidad coordinada. Especialmente eficaz para hernias porque restaura la proteccion natural del disco sin comprimir.');
+    titulo('1. Posicion de 3 meses boca arriba', 3);
+    etq('Como hacerlo');
+    parrafo('Tumbado boca arriba. Caderas y rodillas a 90 grados (muslos verticales). Brazos al techo. Respiracion 360. Aprieta suavemente el suelo pelvico (20% del maximo) mientras las costillas bajan ligeramente. Mantener 3-4 respiraciones. Descanso. 5-6 repeticiones.');
+    sep();
+
+    titulo('2. Cuadrupedia estabilizada', 3);
+    etq('Como hacerlo');
+    parrafo('A cuatro patas: manos bajo hombros, rodillas bajo caderas. Columna neutra. Activa levemente el suelo pelvico. Mantener 5 respiraciones sin que la columna se mueva. Progresion: desplaza el peso a una mano (sin levantar el brazo) 2 respiraciones. Cambia.');
+    etq('Cuando y cuanto');
+    parrafo('1 vez al dia, 3-4 series de 5 respiraciones. Solo si estar a cuatro patas no genera dolor.');
+    sep();
+
+    // DESCOMPRESION LUMBAR
+    titulo('DESCOMPRESION LUMBAR EN CASA', 1);
+    parrafo('Dos tracciones sencillas que puedes hacer en el suelo, sin ningun material, con efecto descompresor real e inmediato sobre el disco herniado.');
+    titulo('1. Traccion en decubito con agarre de rodillas: el abrazo descompresor', 3);
+    etq('Para que sirve');
+    parrafo('Crea traccion suave y controlada aprovechando el peso de las piernas. Aumenta el espacio entre las vertebras L4-L5-S1 y reduce la presion sobre el nervio ciatico.');
+    etq('Como hacerlo');
+    parrafo('Tumbado boca arriba. Dobla las rodillas hacia el pecho y rodealas con ambos brazos, entrelazando las manos por debajo de los muslos. Desde esa posicion, estira muy lentamente las dos piernas hacia el techo mientras mantienes el agarre con los brazos. Los brazos hacen resistencia suave hacia el cuerpo mientras las piernas tiran hacia arriba — esa tension opuesta tracciona la zona lumbar. Mantener 20-30 seg respirando con calma. Dobla rodillas, descansa, repite.');
+    etq('Cuando y cuanto');
+    parrafo('2-3 veces al dia, 3-4 repeticiones de 20-30 seg. Justo antes o despues de la gravedad cero de tu programa.');
+    sep();
+
+    titulo('2. Traccion en cuadrupedia con caida de cadera: la descompresion activa', 3);
+    etq('Para que sirve');
+    parrafo('Usa el peso del propio cuerpo y la fuerza de los brazos para crear una traccion longitudinal sobre los discos lumbares. Ideal para liberar la tension acumulada tras haber estado tiempo en la misma postura.');
+    etq('Como hacerlo');
+    parrafo('A cuatro patas: manos bajo hombros, rodillas bajo caderas. Fija firmemente las manos en el suelo sin que se muevan. Lleva las caderas lentamente hacia atras y hacia abajo en direccion a los talones, sin llegar a la postura del nino completa. Las manos ancladas crean traccion sobre la columna lumbar. Siente como la zona lumbar se alarga. Mantener 15-20 seg. Volver a cuadrupedia neutra. El movimiento lento es lo que crea la traccion.');
+    etq('Cuando y cuanto');
+    parrafo('2 veces al dia, 5-6 repeticiones de 15-20 seg. Por la manana y por la tarde. Siempre despues de la primera tecnica.');
+    sep();
+
+    // REEDUCACION MOVIMIENTO
+    titulo('REEDUCACION DEL MOVIMIENTO FUNCIONAL', 1);
+    titulo('1. Levantarse de la cama sin dolor: el giro lateral', 3);
+    etq('Como hacerlo');
+    parrafo('Desde tumbado: rodillas al pecho, gira como un tronco hacia un lado, apoya el brazo inferior y empujate hacia arriba con ambos brazos mientras las piernas caen al suelo. Nunca el "abdominal" de incorporarse en vertical. Aplicar siempre.');
+    sep();
+
+    titulo('2. Bisagra de cadera (hip hinge)', 3);
+    etq('Como hacerlo');
+    parrafo('De pie. Empuja las caderas hacia atras (como tocar la pared con los gluteos) mientras el tronco se inclina hacia delante con la espalda recta. Rodillas ligeramente dobladas. Peso en los talones. Vuelve apretando gluteos. Practica frente a un espejo.');
+    etq('Cuando y cuanto');
+    parrafo('10 repeticiones de practica consciente al dia. Aplicar en todos los gestos cotidianos que impliquen inclinarse.');
+    sep();
+
+    titulo('3. Reeducacion de la marcha', 3);
+    parrafo('Durante los paseos: Semana 1: mirada al frente (no al suelo). Semana 2: balanceo natural de brazos opuesto a las piernas. Semana 3: patron de talon (el pie llega al suelo por el talon primero). Un punto por semana.');
+    conexion('Se combina con el habito "Caminar como terapia" de tu programa: mismo tiempo, capa adicional de intencion.');
+    sep();
+
+    // MULLIGAN
+    titulo('TECNICA DE MULLIGAN ADAPTADA (SNAG LUMBAR)', 1);
+    parrafo('Concepto Mulligan: si un movimiento duele, hay un pequeno desajuste posicional. Aplicando presion en la direccion correcta mientras se realiza el movimiento, el dolor disminuye o desaparece.');
+    titulo('SNAG lumbar con toalla o cinturon', 3);
+    etq('Como hacerlo');
+    parrafo('Sentado en el borde de una silla. Pasa una toalla por la zona lumbar baja. Sujeta los extremos por delante y tensa hacia arriba y adelante. Manteniendo esa tension, inclinate ligeramente hacia delante. Si el dolor disminuye, repite 6-8 veces suavemente.');
+    etq('Cuando y cuanto');
+    parrafo('1-2 veces al dia, 3 series de 6-8 repeticiones. Solo en dias en que el dolor no esta en su pico maximo.');
+    sep();
+
+    // MIOFASCIAL
+    titulo('LIBERACION MIOFASCIAL CON EL PROPIO CUERPO', 1);
+    titulo('1. Fascia toracolumbar', 3);
+    etq('Como hacerlo');
+    parrafo('Sentado en el suelo con piernas estiradas. Inclinate ligeramente hacia delante apoyando antebrazos en muslos o suelo. Mantener 2-3 minutos sin rebotar. Solo tiempo y gravedad. Si hay dolor en la pierna, reduce la inclinacion.');
+    etq('Cuando y cuanto');
+    parrafo('1 vez al dia, 2-3 minutos. Mejor despues de calor local.');
+    sep();
+
+    titulo('2. Cuadrado lumbar en decubito lateral', 3);
+    etq('Como hacerlo');
+    parrafo('Tumbado de lado. Pierna de arriba ligeramente hacia atras. Brazo de arriba extendido por encima de la cabeza. Notar estiramiento entre la ultima costilla y la cadera. 60-90 seg por lado. 2 veces al dia.');
+    sep();
+
+    // PROTOCOLO INTEGRADO
+    titulo('PROTOCOLO DIARIO INTEGRADO', 1);
+    parrafo('Este anexo no suma horas: reemplaza y enriquece. En 45-60 minutos al dia combinas ambos programas de forma inteligente.');
+    titulo('AL LEVANTARTE (15-20 min)', 3);
+    parrafo('1) Giro lateral para levantarte (Anexo) 2) Respiracion 360 (8 resp) + Respiracion cuadrada (Programa) 3) Gravedad cero 15 min (Programa) 4) Esfinge 2 min (Programa)');
+    titulo('MANANA (20-25 min)', 3);
+    parrafo('1) DNS 3 meses 2) Movilizacion neural decubito 3) Rodilla pecho + piriforme 4) Psoas en zancada 5) Cuadrado lumbar lateral');
+    titulo('TARDE (15-20 min)', 3);
+    parrafo('1) Traccion autogena 5-10 min 2) Cuadrupedia DNS (si tolera) 3) SNAG lumbar con toalla (si dolor estable) 4) Calor lumbar + Fascia toracolumbar');
+    titulo('NOCHE (10-15 min)', 3);
+    parrafo('1) Isquiotibiales con toalla -> movilizacion neural sentado (cuando proceda) 2) Rotacion suave 3) Yoga Nidra 20-35 min 4) Tres anclajes positivos');
+    sep();
+
+    // CIERRE
+    titulo('DAVID, EL CUERPO SABE VOLVER', 2);
+    parrafo('Lo que estas haciendo requiere una fortaleza que muy pocas personas tienen. Tu cuerpo esta respondiendo, aunque ahora mismo la mejoria te parezca lenta. Las semanas de trabajo que llevas tienen efecto. El sistema nervioso tarda en desensibilizarse. Los tejidos tardan en remodelarse. Pero estan cambiando.');
+    parrafo('Confia en el proceso. Y sabe que aqui estamos, atentos a cada paso de tu recuperacion, ajustando lo que haga falta.');
+    y += 5;
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(46,95,122);
+    parrafo('Con todo el carino y la confianza en tu recuperacion, Kiko Martinez · Terapeuta Natural');
+
+    // FOOTER
+    const total = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7);
+      doc.setTextColor(160,150,140);
+      doc.setFont('helvetica','normal');
+      doc.text(sanitizar('Kiko Martinez · Terapeuta Natural · "Tu bienestar, mi maxima prioridad."'), pageW/2, pageH-8, {align:'center'});
+      doc.text(sanitizar('Anexo complementario. No sustituye diagnostico ni tratamiento medico.'), pageW/2, pageH-4, {align:'center'});
+    }
+
+    const blob = doc.output('blob');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Anexo_Columna_David_Jimenez_KikoMartinez.pdf';
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  } catch(err) {
+    console.error('Error PDF:', err);
+    alert('Error al generar el PDF. Por favor, intenta de nuevo.');
+  }
+}
+</script>
+</body>
+</html>
